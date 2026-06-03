@@ -1,0 +1,35 @@
+show departments
+
+show projects
+
+show managers
+
+show complete graph
+
+show employee network
+
+show knowledge graph
+
+employees in IT
+
+employees in HR
+
+employees in Finance
+
+employees assigned to ERP
+
+employees assigned to Nature
+
+employees assigned to Payroll
+
+employees under Kumar
+
+employees under Swetha
+
+employee Saravanan
+
+employee Yaathav
+
+employee Pranav
+
+employee Sash
