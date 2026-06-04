@@ -1,0 +1,619 @@
+# Employee Knowledge Graph Explorer – Complete Workflow
+
+This document explains the complete working of the **Employee Knowledge Graph Explorer** application built using:
+
+```text
+SQL Server Graph Database
+Node.js + Express Backend
+React Frontend
+React Flow Visualization
+```
+
+The system allows users to explore employee relationships using simple English queries without writing SQL statements.
+
+---
+
+# 1. Project Overview
+
+The Employee Knowledge Graph Explorer is a web application that stores employee information as a graph and allows users to retrieve and visualize relationships between:
+
+```text
+Employees
+Departments
+Projects
+Managers
+```
+
+Users can simply enter English queries such as:
+
+```text
+show departments
+
+employees in it
+
+employees under kumar
+
+employees assigned to erp
+
+employee saravanan
+
+show complete graph
+```
+
+The application automatically converts these queries into SQL Server Graph queries and displays the results as:
+
+* Interactive Knowledge Graph
+* Tabular View
+
+---
+
+# 2. System Architecture
+
+```text
+┌─────────────────────┐
+│     SQL Server      │
+│     EmployeeKG      │
+└──────────┬──────────┘
+           │
+           │ Graph MATCH Queries
+           │
+┌──────────▼──────────┐
+│     Node.js API     │
+│      server.js      │
+└──────────┬──────────┘
+           │
+           │ JSON Response
+           │
+┌──────────▼──────────┐
+│      React UI       │
+│ Search + Graph View │
+└──────────┬──────────┘
+           │
+           ▼
+          User
+```
+
+---
+
+# 3. Database Design
+
+## Node Tables
+
+The graph contains four main entities.
+
+```text
+Employee
+Department
+Project
+Manager
+```
+
+These are created as SQL Server Graph Nodes.
+
+```sql
+create table employee (...) as node;
+create table department (...) as node;
+create table project (...) as node;
+create table manager (...) as node;
+```
+
+---
+
+## Edge Tables
+
+Relationships are stored separately.
+
+```text
+WorksIn
+AssignedTo
+ReportsTo
+```
+
+```sql
+create table worksin as edge;
+create table assignedto as edge;
+create table reportsto as edge;
+```
+
+---
+
+# 4. Employee Data Stored
+
+The database currently contains:
+
+```text
+Saravanan
+Yaathav
+Pranav
+Sash
+```
+
+---
+
+## Departments
+
+```text
+IT
+HR
+Finance
+```
+
+---
+
+## Projects
+
+```text
+ERP
+Nature
+Payroll
+```
+
+---
+
+## Managers
+
+```text
+Kumar
+Swetha
+```
+
+---
+
+# 5. Relationships Stored
+
+The knowledge graph stores the following relationships.
+
+## Saravanan
+
+```text
+Saravanan
+├── WORKS_IN → IT
+├── ASSIGNED_TO → ERP
+└── REPORTS_TO → Kumar
+```
+
+---
+
+## Yaathav
+
+```text
+Yaathav
+├── WORKS_IN → HR
+├── ASSIGNED_TO → Nature
+└── REPORTS_TO → Swetha
+```
+
+---
+
+## Pranav
+
+```text
+Pranav
+├── WORKS_IN → Finance
+├── ASSIGNED_TO → Payroll
+└── REPORTS_TO → Kumar
+```
+
+---
+
+## Sash
+
+```text
+Sash
+├── WORKS_IN → IT
+├── ASSIGNED_TO → ERP
+└── REPORTS_TO → Swetha
+```
+
+---
+
+# 6. Resulting Knowledge Graph
+
+The graph currently represented by the application is:
+
+```text
+IT
+├── Saravanan ─ ERP ─ Kumar
+└── Sash ───── ERP ─ Swetha
+
+HR
+└── Yaathav ─ Nature ─ Swetha
+
+Finance
+└── Pranav ─ Payroll ─ Kumar
+```
+
+---
+
+# 7. Starting the Application
+
+## Step 1 – Start SQL Server
+
+Ensure:
+
+```text
+EmployeeKG Database
+```
+
+is available and running.
+
+---
+
+## Step 2 – Start Backend
+
+Navigate to backend folder.
+
+```bash
+node server.js
+```
+
+Expected:
+
+```text
+Database Connected
+Server running on http://localhost:5000
+```
+
+---
+
+## Step 3 – Start Frontend
+
+Navigate to frontend folder.
+
+```bash
+npm start
+```
+
+Application launches at:
+
+```text
+http://localhost:3000
+```
+
+---
+
+# 8. User Interface
+
+The user sees:
+
+```text
+Employee Knowledge Graph
+
+[ Ask in English ]
+
+[ Search ]
+
+Graph Area
+
+Query Results Table
+```
+
+---
+
+# 9. User Query Submission
+
+The user enters a natural language query.
+
+Example:
+
+```text
+employees in it
+```
+
+or
+
+```text
+show complete graph
+```
+
+and clicks:
+
+```text
+Search
+```
+
+---
+
+# 10. Frontend Processing
+
+React captures the query.
+
+Example:
+
+```text
+employees in it
+```
+
+React sends:
+
+```json
+{
+  "question": "employees in it"
+}
+```
+
+to the backend API.
+
+---
+
+# 11. Backend Processing
+
+The backend receives:
+
+```text
+employees in it
+```
+
+and determines:
+
+```text
+Department Query
+```
+
+Entity detected:
+
+```text
+IT
+```
+
+Relationship:
+
+```text
+WORKS_IN
+```
+
+---
+
+# 12. SQL Graph Query Execution
+
+Backend generates:
+
+```sql
+select
+e.employeename,
+d.departmentname
+from employee e,
+worksin w,
+department d
+where d.departmentname='IT'
+and match(e-(w)->d);
+```
+
+SQL Server traverses the graph using:
+
+```sql
+match(e-(w)->d)
+```
+
+---
+
+# 13. Query Result Returned
+
+SQL Server returns:
+
+```text
+Saravanan → IT
+
+Sash → IT
+```
+
+---
+
+# 14. Backend JSON Response
+
+Node.js converts the result into:
+
+```json
+{
+  "relation":"WORKS_IN",
+  "data":[
+    {
+      "Source":"Saravanan",
+      "Target":"IT"
+    },
+    {
+      "Source":"Sash",
+      "Target":"IT"
+    }
+  ]
+}
+```
+
+---
+
+# 15. Graph Visualization
+
+React Flow converts the result into nodes and edges.
+
+Example:
+
+```text
+Saravanan
+     │
+WORKS_IN
+     ▼
+    IT
+```
+
+---
+
+For multiple employees:
+
+```text
+Saravanan ─┐
+           │
+Sash ──────┼──► IT
+```
+
+---
+
+# 16. Table Visualization
+
+The same result is displayed as a table.
+
+| Employee  | Department |
+| --------- | ---------- |
+| Saravanan | IT         |
+| Sash      | IT         |
+
+---
+
+# 17. Complete Graph Query
+
+When the user enters:
+
+```text
+show complete graph
+```
+
+the backend retrieves all employee relationships.
+
+---
+
+## Database Result
+
+| Employee  | Department | Project | Manager |
+| --------- | ---------- | ------- | ------- |
+| Saravanan | IT         | ERP     | Kumar   |
+| Yaathav   | HR         | Nature  | Swetha  |
+| Pranav    | Finance    | Payroll | Kumar   |
+| Sash      | IT         | ERP     | Swetha  |
+
+---
+
+# 18. Complete Graph Visualization
+
+The graph displayed by the application corresponds to:
+
+```text
+IT
+├── Saravanan ─ ERP ─ Kumar
+└── Sash ───── ERP ─ Swetha
+
+HR
+└── Yaathav ─ Nature ─ Swetha
+
+Finance
+└── Pranav ─ Payroll ─ Kumar
+```
+
+This is the same information displayed in the table view.
+
+---
+
+# 19. Supported English Queries
+
+## Department Queries
+
+```text
+show departments
+
+employees in it
+
+employees in hr
+
+employees in finance
+
+show employee departments
+```
+
+---
+
+## Project Queries
+
+```text
+show projects
+
+employees assigned to erp
+
+employees assigned to nature
+
+employees assigned to payroll
+```
+
+---
+
+## Manager Queries
+
+```text
+show managers
+
+employees under kumar
+
+employees under swetha
+
+who reports to manager
+```
+
+---
+
+## Employee Queries
+
+```text
+employee saravanan
+
+employee yaathav
+
+employee pranav
+
+employee sash
+```
+
+---
+
+## Knowledge Graph Queries
+
+```text
+show complete graph
+
+show employee network
+
+show knowledge graph
+
+show organization graph
+
+show all relationships
+```
+
+---
+
+# 20. End-to-End Workflow
+
+```text
+User
+ │
+ ▼
+Enter English Query
+ │
+ ▼
+React Frontend
+ │
+ ▼
+API Request
+ │
+ ▼
+Node.js Backend
+ │
+ ▼
+Query Interpretation
+ │
+ ▼
+SQL Graph MATCH Query
+ │
+ ▼
+EmployeeKG Database
+ │
+ ▼
+Results Returned
+ │
+ ├────────► Graph View
+ │
+ └────────► Table View
+ │
+ ▼
+User Analysis
+```
+
+# Final Outcome
+
+The Employee Knowledge Graph Explorer enables users to retrieve and visualize employee relationships through simple English queries. The application uses SQL Server Graph features to store relationships, Node.js to process user requests, and React with React Flow to present the information as both an interactive graph and a structured table, making organizational relationships easy to understand and explore.
