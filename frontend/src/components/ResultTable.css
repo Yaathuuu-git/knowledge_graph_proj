@@ -1,0 +1,37 @@
+.result-table-container {
+  margin-top: 24px;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table-title {
+  margin-bottom: 12px;
+  font-size: 1.2rem;
+}
+
+.table-wrapper {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-header,
+.table-cell {
+  padding: 12px 14px;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+.row-even {
+  background: #fafafa;
+}
+
+.result-count {
+  margin-top: 12px;
+  color: #555;
+}
